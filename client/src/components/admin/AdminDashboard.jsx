@@ -425,10 +425,14 @@ const AdminDashboard = () => {
         body: formData
       });
 
-      const errData = !res.ok ? await res.json().catch(() => ({})) : null;
-      if (!res.ok) throw new Error(errData?.message || 'Failed to update profile');
+      const savedProfile = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(savedProfile?.message || 'Failed to update profile');
 
-      await refetchPortfolio();
+      if (avatarFile && !savedProfile?.avatarUrl?.startsWith('/uploads/')) {
+        throw new Error('Image upload was not processed by the backend server. Please restart the backend server so Multer is active.');
+      }
+
+      await refetchPortfolio(true);
       showToast('Profile updated live in MongoDB Atlas!', 'success');
       setAvatarFile(null);
       setIsProfileModalOpen(false);
@@ -478,10 +482,14 @@ const AdminDashboard = () => {
         body: formData
       });
 
-      const errData = !res.ok ? await res.json().catch(() => ({})) : null;
-      if (!res.ok) throw new Error(errData?.message || 'Failed to save project');
+      const savedProject = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(savedProject?.message || 'Failed to save project');
 
-      await refetchPortfolio();
+      if (projectImageFile && !savedProject?.image?.startsWith('/uploads/')) {
+        throw new Error('Image upload was not processed by the backend server. Please restart the backend server so Multer is active.');
+      }
+
+      await refetchPortfolio(true);
       showToast(editingProject ? 'Project updated!' : 'New project added!', 'success');
       setIsProjectModalOpen(false);
       setEditingProject(null);
@@ -508,7 +516,7 @@ const AdminDashboard = () => {
             headers: { Authorization: `Bearer ${adminToken}` }
           });
           if (!res.ok) throw new Error('Failed to delete project');
-          await refetchPortfolio();
+          await refetchPortfolio(true);
           showToast('Project deleted successfully', 'success');
         } catch (err) {
           showToast(err.message, 'error');
@@ -548,7 +556,7 @@ const AdminDashboard = () => {
       });
 
       if (!res.ok) throw new Error('Failed to save experience');
-      await refetchPortfolio();
+      await refetchPortfolio(true);
       showToast(editingExp ? 'Experience updated!' : 'Experience added!', 'success');
       setIsExpModalOpen(false);
       setEditingExp(null);
@@ -574,7 +582,7 @@ const AdminDashboard = () => {
             headers: { Authorization: `Bearer ${adminToken}` }
           });
           if (!res.ok) throw new Error('Failed to delete');
-          await refetchPortfolio();
+          await refetchPortfolio(true);
           showToast('Experience deleted', 'success');
         } catch (err) {
           showToast(err.message, 'error');
@@ -606,7 +614,7 @@ const AdminDashboard = () => {
       });
 
       if (!res.ok) throw new Error('Failed to save skill');
-      await refetchPortfolio();
+      await refetchPortfolio(true);
       showToast(editingSkill ? 'Skill updated!' : 'Skill added!', 'success');
       setIsSkillModalOpen(false);
       setEditingSkill(null);
@@ -631,7 +639,7 @@ const AdminDashboard = () => {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${adminToken}` }
           });
-          await refetchPortfolio();
+          await refetchPortfolio(true);
           showToast('Skill removed', 'success');
         } catch (err) {
           showToast(err.message, 'error');
@@ -658,7 +666,7 @@ const AdminDashboard = () => {
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to save education');
-      await refetchPortfolio();
+      await refetchPortfolio(true);
       showToast(editingEdu ? 'Education updated!' : 'Education added!', 'success');
       setIsEduModalOpen(false);
       setEditingEdu(null);
@@ -683,7 +691,7 @@ const AdminDashboard = () => {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${adminToken}` }
           });
-          await refetchPortfolio();
+          await refetchPortfolio(true);
           showToast('Education record deleted', 'success');
         } catch (err) {
           showToast(err.message, 'error');
@@ -717,7 +725,7 @@ const AdminDashboard = () => {
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Failed to save certificate');
-      await refetchPortfolio();
+      await refetchPortfolio(true);
       showToast(editingCert ? 'Certificate updated!' : 'Certificate added!', 'success');
       setIsCertModalOpen(false);
       setEditingCert(null);
@@ -742,7 +750,7 @@ const AdminDashboard = () => {
             method: 'DELETE',
             headers: { Authorization: `Bearer ${adminToken}` }
           });
-          await refetchPortfolio();
+          await refetchPortfolio(true);
           showToast('Certificate deleted', 'success');
         } catch (err) {
           showToast(err.message, 'error');

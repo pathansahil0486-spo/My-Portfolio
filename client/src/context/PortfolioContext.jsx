@@ -81,7 +81,7 @@ export const PortfolioProvider = ({ children }) => {
   const fetchPortfolioData = async (isBackground = false) => {
     try {
       if (!isBackground) setLoading(true);
-      const res = await fetch('/api/portfolio/all');
+      const res = await fetch('/api/portfolio/all', { cache: 'no-store' });
       if (!res.ok) throw new Error('Failed to fetch portfolio data');
       const json = await res.json();
       if (json && json.projects && json.projects.length > 0) {

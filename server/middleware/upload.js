@@ -12,15 +12,20 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-const allowedMimeTypes = new Set([
+  const allowedMimeTypes = new Set([
   'image/jpeg',
   'image/jpg',
+  'image/pjpeg',
   'image/png',
+  'image/x-png',
   'image/webp',
   'image/gif',
   'image/svg+xml',
-  'image/avif'
+  'image/avif',
+  'image/jfif'
 ]);
+
+const allowedExtensions = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg', '.avif', '.jfif']);
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -43,7 +48,11 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  if (allowedMimeTypes.has(file.mimetype)) {
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  if (
+    allowedMimeTypes.has(file.mimetype) ||
+    ((!file.mimetype || file.mimetype === 'application/octet-stream') && allowedExtensions.has(ext))
+  ) {
     cb(null, true);
   } else {
     cb(new Error('Only image files (JPG, PNG, WEBP, GIF, SVG, AVIF) are allowed.'), false);

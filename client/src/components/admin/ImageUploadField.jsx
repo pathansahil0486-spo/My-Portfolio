@@ -32,7 +32,9 @@ const ImageUploadField = ({
 
   const validateAndPick = (file) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
+    const isImageMime = file.type && file.type.startsWith('image/');
+    const isImageExt = /\.(png|jpe?g|webp|gif|svg|avif|jfif|bmp|ico)$/i.test(file.name || '');
+    if (!isImageMime && !isImageExt) {
       setFileError('Please choose a valid image file (PNG, JPG, WEBP, GIF, SVG).');
       return;
     }
