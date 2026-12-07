@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { Lock, Mail, ArrowLeft, ShieldAlert, Eye, EyeOff } from 'lucide-react';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const AdminLogin = () => {
   const { loginAdmin, setCurrentView, showToast, data } = usePortfolio();
@@ -52,7 +53,7 @@ const AdminLogin = () => {
         <div className="login-header">
           <div className="login-avatar-badge">
             <img
-              src={profile.avatarUrl || '/images/mypimg.jpeg'}
+              src={resolveMediaUrl(profile.avatarUrl, '/images/mypimg.jpeg')}
               alt={profile.name || 'Admin'}
               className="login-admin-photo"
               onError={(e) => { e.target.src = '/images/mypimg.jpeg'; }}

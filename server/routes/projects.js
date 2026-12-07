@@ -1,8 +1,67 @@
 import express from 'express';
 import Project from '../models/Project.js';
 import { protect } from '../middleware/auth.js';
+import { handleSingleImageUpload } from '../middleware/upload.js';
 
 const router = express.Router();
+
+const parseStringArray = (value) => {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) {
+          return parsed.map((item) => String(item).trim()).filter(Boolean);
+        }
+      } catch {
+        // fallback to comma split
+      }
+    }
+    return trimmed.split(',').map((item) => item.trim()).filter(Boolean);
+  }
+  return [];
+};
+
+const parseProjectPayload = (body = {}, file = null, existingProject = null) => {
+  const payload = {
+    title: body.title,
+    slug: body.slug,
+    category: body.category,
+    shortDescription: body.shortDescription,
+    fullDescription: body.fullDescription ?? '',
+    liveUrl: body.liveUrl ?? '',
+    githubUrl: body.githubUrl ?? '',
+    order: body.order !== undefined ? Number(body.order) || 0 : 0
+  };
+
+  if (body.technologies !== undefined) {
+    payload.technologies = parseStringArray(body.technologies);
+  }
+
+  if (body.highlights !== undefined) {
+    payload.highlights = parseStringArray(body.highlights);
+  }
+
+  if (body.featured !== undefined) {
+    payload.featured = body.featured === true || body.featured === 'true';
+  }
+
+  if (file) {
+    payload.image = `/uploads/${file.filename}`;
+  } else if (existingProject) {
+    // Preserve existing image untouched when no new file is uploaded
+    payload.image = existingProject.image;
+  } else if (body.image && body.image !== 'undefined' && body.image !== 'null') {
+    payload.image = body.image;
+  }
+
+  return payload;
+};
 
 // GET all projects (with optional category filter)
 router.get('/', async (req, res) => {
@@ -33,10 +92,11 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST create project (Admin)
-router.post('/', protect, async (req, res) => {
+// POST create project (Admin) with multer image upload support
+router.post('/', protect, handleSingleImageUpload('image'), async (req, res) => {
   try {
-    const project = new Project(req.body);
+    const payload = parseProjectPayload(req.body, req.file);
+    const project = new Project(payload);
     const saved = await project.save();
     res.status(201).json(saved);
   } catch (error) {
@@ -44,14 +104,17 @@ router.post('/', protect, async (req, res) => {
   }
 });
 
-// PUT update project (Admin)
-router.put('/:id', protect, async (req, res) => {
+// PUT update project (Admin) with multer image upload support
+router.put('/:id', protect, handleSingleImageUpload('image'), async (req, res) => {
   try {
-    const project = await Project.findByIdAndUpdate(req.params.id, req.body, {
+    const existingProject = await Project.findById(req.params.id);
+    if (!existingProject) return res.status(404).json({ message: 'Project not found' });
+
+    const payload = parseProjectPayload(req.body, req.file, existingProject);
+    const project = await Project.findByIdAndUpdate(req.params.id, payload, {
       new: true,
       runValidators: true
     });
-    if (!project) return res.status(404).json({ message: 'Project not found' });
     res.json(project);
   } catch (error) {
     res.status(400).json({ message: error.message });

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ArrowRight, Download, Mail, MapPin, Layers, CheckCircle, Code2, Database, Server } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '../common/Icons';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const Hero = () => {
   const { data, navigateTo } = usePortfolio();
@@ -196,7 +197,7 @@ const Hero = () => {
               <div className="portrait-glow-border"></div>
               <div className="portrait-image-container">
                 <img
-                  src={profile.avatarUrl || '/images/mypimg.jpeg'}
+                  src={resolveMediaUrl(profile.avatarUrl, '/images/mypimg.jpeg')}
                   alt={profile.name || 'Sahil Ramjan Pathan'}
                   className="portrait-photo"
                 />

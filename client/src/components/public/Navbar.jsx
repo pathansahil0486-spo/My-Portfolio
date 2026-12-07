@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { Palette, FileText, Menu, X, Terminal } from 'lucide-react';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const Navbar = () => {
   const { data, theme, setTheme, currentView, setCurrentView, navigateTo } = usePortfolio();
@@ -26,7 +27,7 @@ const Navbar = () => {
           <span className="brand-avatar">
             {profile.avatarUrl ? (
               <img
-                src={profile.avatarUrl}
+                src={resolveMediaUrl(profile.avatarUrl)}
                 alt={profile.name || 'Sahil Pathan'}
                 className="brand-logo-img"
                 onError={(e) => {

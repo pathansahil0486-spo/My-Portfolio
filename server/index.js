@@ -15,6 +15,8 @@ import educationRoutes from './routes/education.js';
 import certificationsRoutes from './routes/certifications.js';
 import publicationRoutes from './routes/publication.js';
 import messagesRoutes from './routes/messages.js';
+import uploadRoutes from './routes/upload.js';
+import { uploadsDir } from './middleware/upload.js';
 
 import { seedDatabase } from './utils/seeder.js';
 import { printStartupBanner, requestLoggerMiddleware, logInfo, logSuccess, logError } from './utils/logger.js';
@@ -41,8 +43,9 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Static files for images and assets
+// Static files for images, uploaded media, and assets
 app.use('/images', express.static(path.join(workspaceRoot, 'images')));
+app.use('/uploads', express.static(uploadsDir));
 app.use('/assets', express.static(path.join(workspaceRoot, 'assets')));
 app.use('/favicon.svg', express.static(path.join(workspaceRoot, 'favicon.svg')));
 app.use('/robots.txt', express.static(path.join(workspaceRoot, 'robots.txt')));
@@ -60,6 +63,7 @@ app.use('/api/education', educationRoutes);
 app.use('/api/certifications', certificationsRoutes);
 app.use('/api/publication', publicationRoutes);
 app.use('/api/messages', messagesRoutes);
+app.use('/api/upload', uploadRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

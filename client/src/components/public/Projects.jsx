@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ExternalLink, Search, Star, Eye, Layers, ChevronDown, RotateCw, Code2, CheckCircle2, ArrowRight } from 'lucide-react';
 import { GithubIcon } from '../common/Icons';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 // Individual 3D Interactive Project Card with 3D Tilt & Quick Flip Specs
 const ProjectItemCard = ({ project, onOpenModal }) => {
@@ -54,7 +55,7 @@ const ProjectItemCard = ({ project, onOpenModal }) => {
             title="Click to view screenshots & details"
           >
             <img
-              src={project.image || '/images/saffron.png'}
+              src={resolveMediaUrl(project.image, '/images/saffron.png')}
               alt={project.title}
               className="project-thumb-img"
               onError={(e) => { e.target.src = '/images/saffron.png'; }}

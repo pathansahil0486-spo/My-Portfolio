@@ -2,6 +2,7 @@ import React from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { X, ExternalLink, Layers, CheckCircle2 } from 'lucide-react';
 import { GithubIcon } from '../common/Icons';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const ProjectModal = () => {
   const { activeProjectModal, setActiveProjectModal } = usePortfolio();
@@ -26,7 +27,7 @@ const ProjectModal = () => {
         {/* Modal Image */}
         <div className="modal-image-wrap">
           <img
-            src={project.image || '/images/saffron.png'}
+            src={resolveMediaUrl(project.image, '/images/saffron.png')}
             alt={project.title}
             className="modal-img"
             onError={(e) => { e.target.src = '/images/saffron.png'; }}
