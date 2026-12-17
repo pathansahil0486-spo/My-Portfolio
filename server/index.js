@@ -16,6 +16,7 @@ import certificationsRoutes from './routes/certifications.js';
 import publicationRoutes from './routes/publication.js';
 import messagesRoutes from './routes/messages.js';
 import uploadRoutes from './routes/upload.js';
+import mediaRoutes from './routes/media.js';
 import { uploadsDir } from './middleware/upload.js';
 
 import { seedDatabase } from './utils/seeder.js';
@@ -64,6 +65,7 @@ app.use('/api/certifications', certificationsRoutes);
 app.use('/api/publication', publicationRoutes);
 app.use('/api/messages', messagesRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/media', mediaRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

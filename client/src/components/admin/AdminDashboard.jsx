@@ -428,7 +428,11 @@ const AdminDashboard = () => {
       const savedProfile = await res.json().catch(() => null);
       if (!res.ok) throw new Error(savedProfile?.message || 'Failed to update profile');
 
-      if (avatarFile && !savedProfile?.avatarUrl?.startsWith('/uploads/')) {
+      if (
+        avatarFile &&
+        !savedProfile?.avatarUrl?.startsWith('/api/media/') &&
+        !savedProfile?.avatarUrl?.startsWith('/uploads/')
+      ) {
         throw new Error('Image upload was not processed by the backend server. Please restart the backend server so Multer is active.');
       }
 
@@ -485,7 +489,11 @@ const AdminDashboard = () => {
       const savedProject = await res.json().catch(() => null);
       if (!res.ok) throw new Error(savedProject?.message || 'Failed to save project');
 
-      if (projectImageFile && !savedProject?.image?.startsWith('/uploads/')) {
+      if (
+        projectImageFile &&
+        !savedProject?.image?.startsWith('/api/media/') &&
+        !savedProject?.image?.startsWith('/uploads/')
+      ) {
         throw new Error('Image upload was not processed by the backend server. Please restart the backend server so Multer is active.');
       }
 

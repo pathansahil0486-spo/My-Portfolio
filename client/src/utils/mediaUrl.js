@@ -20,7 +20,7 @@ export const resolveMediaUrl = (url, fallback = '') => {
     ? import.meta.env.VITE_API_URL.replace(/\/$/, '')
     : '';
 
-  if (apiBase && target.startsWith('/uploads/')) {
+  if (apiBase && (target.startsWith('/uploads/') || target.startsWith('/api/media/'))) {
     return `${apiBase}${target}`;
   }
 

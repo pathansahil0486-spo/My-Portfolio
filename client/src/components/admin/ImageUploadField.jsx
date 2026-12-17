@@ -111,7 +111,7 @@ const ImageUploadField = ({
 
           <span className="device-upload-sub">
             {selectedFile
-              ? `${(selectedFile.size / 1024).toFixed(1)} KB • Ready to upload via Multer on save`
+              ? `${(selectedFile.size / 1024).toFixed(1)} KB • Ready to save permanently in MongoDB via Multer`
               : existingImage
               ? 'Current image will remain untouched if no new file is selected'
               : helperText}

@@ -1,7 +1,7 @@
 import express from 'express';
 import Profile from '../models/Profile.js';
 import { protect } from '../middleware/auth.js';
-import { handleSingleImageUpload } from '../middleware/upload.js';
+import { handleSingleImageUpload, saveUploadedMedia, deleteMediaByUrl } from '../middleware/upload.js';
 
 const router = express.Router();
 
@@ -50,8 +50,9 @@ router.get('/', async (req, res) => {
   }
 });
 
-// PUT update profile (Admin only) with multer avatar upload support
+// PUT update profile (Admin only) with permanent MongoDB avatar upload via Multer
 router.put('/', protect, handleSingleImageUpload('avatar'), async (req, res) => {
+  let uploadedUrl = null;
   try {
     let profile = await Profile.findOne();
     const existingAvatar = profile?.avatarUrl;
@@ -80,7 +81,9 @@ router.put('/', protect, handleSingleImageUpload('avatar'), async (req, res) => 
     }
 
     if (req.file) {
-      updateData.avatarUrl = `/uploads/${req.file.filename}`;
+      const savedMedia = await saveUploadedMedia(req.file);
+      uploadedUrl = savedMedia.url;
+      updateData.avatarUrl = uploadedUrl;
     } else if (existingAvatar) {
       // Preserve existing avatar when no new device image is uploaded
       updateData.avatarUrl = existingAvatar;
@@ -95,8 +98,14 @@ router.put('/', protect, handleSingleImageUpload('avatar'), async (req, res) => 
     }
 
     const updated = await profile.save();
+
+    if (uploadedUrl && existingAvatar && existingAvatar !== uploadedUrl) {
+      await deleteMediaByUrl(existingAvatar);
+    }
+
     res.json(updated);
   } catch (error) {
+    if (uploadedUrl) await deleteMediaByUrl(uploadedUrl);
     res.status(400).json({ message: error.message });
   }
 });
